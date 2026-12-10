@@ -6,7 +6,7 @@ Notes from a December 2026 look at the production game embedding (`embeddings-v2
 
 The embedding isn't a standalone model. Its inputs include outputs of other models, so it should be refit after them, and a change to them changes it.
 
-- **Complexity model.** `predicted_complexity` is an input feature. Training and scoring both `INNER JOIN` the latest complexity predictions ([data.py](../../src/models/embeddings/data.py)), so a game with no complexity prediction gets no embedding at all.
+- **Complexity model.** `predicted_complexity` is an input feature. Training and scoring both `INNER JOIN` the latest complexity predictions ([data.py](../../../src/models/embeddings/data.py)), so a game with no complexity prediction gets no embedding at all.
 - **Description (text) embeddings.** These can be included as inputs (`include_description_embeddings`), and the query then joins the latest description embedding per game. v4 has this switched off.
 
 ## Items to consider
@@ -40,7 +40,7 @@ Do an exhaustive pass over families and categories so that similarity reflects h
 
 `TwoSDScaler` scales only the continuous columns, by 2 SD. The tag columns stay raw 0/1, so a game's pull from each block grows with how many tags it has there: a game with 6 families and 2 mechanics is described mostly by its families. This is one reason theme families (item 4) can dominate.
 
-`RowNormalizer` ([transformers.py](../../src/features/transformers.py)) already handles this, and some collection models use it via `normalize_row_families`. It L2-normalizes the mechanic, category and family blocks separately for each game. Every non-empty block then has length 1, so tag counts stop mattering and the three blocks carry equal weight per game. The embedding pipeline (`create_embedding_preprocessor`) doesn't use it today.
+`RowNormalizer` ([transformers.py](../../../src/features/transformers.py)) already handles this, and some collection models use it via `normalize_row_families`. It L2-normalizes the mechanic, category and family blocks separately for each game. Every non-empty block then has length 1, so tag counts stop mattering and the three blocks carry equal weight per game. The embedding pipeline (`create_embedding_preprocessor`) doesn't use it today.
 
 Test adding it before `TwoSDScaler`, which is where its docstring places it. It did reasonably well in some collection models, but it's untested in the other models. If mechanics should count for more than families even after that, a per-block weight on top is the remaining knob.
 
@@ -87,7 +87,7 @@ The recommendation engine doesn't use raw embedding similarity on its own. It al
 
 ## Also noted: the experiment folder mixes two PCA fits
 
-The trainer fits PCA twice: once on train only, to evaluate, and again on train + tune for the final model ([trainer.py](../../src/models/embeddings/trainer.py)).
+The trainer fits PCA twice: once on train only, to evaluate, and again on train + tune for the final model ([trainer.py](../../../src/models/embeddings/trainer.py)).
 
 - The saved `train/tune/test_embeddings.parquet`, and the experiment's own UMAP coordinates built from them, come from the **first** fit.
 - `pipeline.pkl`, which is what gets registered, and `umap_2d_model.pkl` come from the **refit**.
