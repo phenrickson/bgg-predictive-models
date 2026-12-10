@@ -28,10 +28,20 @@ this file is that context for work here.
 
 - **Time splits** (`years.training`): train ≤ 2022, tune 2023, test 2024. Year-over-year
   evaluation runs over `years.eval` (2018–2024). Scoring covers `years.score` (2025–2030).
-- **Finalize** refits each game-level model on data through
-  `current − recent_year_threshold` (2026 − 2 = 2024, which equals `test_through`)
-  in [src/models/finalize_model.py](src/models/finalize_model.py).
-  `collections.finalize_through` applies only to collection models.
+- **Finalize** (`make finalize` → [src/pipeline/finalize.py](src/pipeline/finalize.py) →
+  `TrainableModel.finalize` in [src/models/outcomes/base.py](src/models/outcomes/base.py))
+  refits each game-level model on all data through
+  `years.current − years.recent_year_threshold` (2026 − 2 = 2024). It does **not** read
+  `test_through`; the two are equal today only by coincidence. An `end_year` within the
+  threshold of the current year is clamped back to that cutoff. The year used is saved as
+  `final_end_year` in the finalized model's metadata
+  ([src/models/experiments.py](src/models/experiments.py)): read that to know what a
+  shipped model saw, not `config.yaml` and not the `-v2026` in a registered model's name
+  (a build vintage, not a cutoff).
+- `collections.finalize_through` is read only by collection models; no game-level code
+  uses it. [src/models/finalize_model.py](src/models/finalize_model.py) is an older
+  finalize path (cutoff from the system clock, not `years.current`) that the pipeline
+  does not call.
 - `models.<name>.use_embeddings` means the **description (text) embeddings**
   (`emb_*`, joined in [src/data/loader.py](src/data/loader.py)), not the structural game
   embedding.
