@@ -44,6 +44,18 @@ Do an exhaustive pass over families and categories so that similarity reflects h
 
 Test adding it before `TwoSDScaler`, which is where its docstring places it. It did reasonably well in some collection models, but it's untested in the other models. If mechanics should count for more than families even after that, a per-block weight on top is the remaining knob.
 
+### 7. Weight individual tags by our priors
+
+Instead of only keeping or dropping tags, give each mechanic, category and family a weight based on how much we believe it says about how a game plays. 0 drops a tag (a TV/movie tie-in family), a low weight keeps a theme quietly (Fantasy, Science Fiction), 1 is the default, and above 1 marks tags that are strongly about play (Deduction, Dexterity). The curation in item 5 then becomes a reviewable weight table in the repo, with one line per tag and a reason. Tags nobody has reviewed stay at 1.
+
+If this is combined with item 6, apply the weights **after** `RowNormalizer`. Applied before it, the weights only shift the balance among a game's own tags: a game whose only category is a down-weighted theme gets normalized straight back to length 1, so the down-weighting disappears exactly where it matters.
+
+Priors are easy to set and hard to judge by eye, so score each version of the table with the similarity eval (`2026-08-31-embedding-similarity-eval-design.md`).
+
+## Context: the embedding isn't the whole recommendation
+
+The recommendation engine doesn't use raw embedding similarity on its own. It also filters and adjusts on things like complexity and rating. That stays outside the embedding. The point here is that the embedding should be judged on how well it captures similarity of play, and things like complexity and rating are handled downstream.
+
 ## Also noted: the experiment folder mixes two PCA fits
 
 The trainer fits PCA twice: once on train only, to evaluate, and again on train + tune for the final model ([trainer.py](../../src/models/embeddings/trainer.py)).
