@@ -48,9 +48,23 @@ Test adding it before `TwoSDScaler`, which is where its docstring places it. It 
 
 Instead of only keeping or dropping tags, give each mechanic, category and family a weight based on how much we believe it says about how a game plays. 0 drops a tag (a TV/movie tie-in family), a low weight keeps a theme quietly (Fantasy, Science Fiction), 1 is the default, and above 1 marks tags that are strongly about play (Deduction, Dexterity). The curation in item 5 then becomes a reviewable weight table in the repo, with one line per tag and a reason. Tags nobody has reviewed stay at 1.
 
+Example: Cooperative Game. It's on about 10% of catalog games and splits the catalog the way people actually choose games, but today it doesn't hold a game's neighbourhood. Only 5 of Spirit Island's 10 nearest neighbours are cooperative; the others get there through shared tags such as worker placement and variable player powers. Hanabi's top 10 also includes Ticket to Ride: The Card Game and Scopa. Pandemic looks fine (10 of 10 cooperative), but only because 6 of the 10 are Pandemic versions (item 8). Raising Cooperative Game's weight, not all the way, would make cooperative games find each other.
+
 If this is combined with item 6, apply the weights **after** `RowNormalizer`. Applied before it, the weights only shift the balance among a game's own tags: a game whose only category is a down-weighted theme gets normalized straight back to length 1, so the down-weighting disappears exactly where it matters.
 
 Priors are easy to set and hard to judge by eye, so score each version of the table with the similarity eval (`2026-08-31-embedding-similarity-eval-design.md`).
+
+### 8. Decide how to handle reimplementations and new editions when fitting
+
+Reimplementations, new editions and spin-offs share almost all their features with the original, so they dominate each other's neighbour lists. Pandemic's 10 nearest neighbours include 6 Pandemic versions (Legacy seasons 0, 1 and 2, Hot Zone, Rising Tide, Fall of Rome, Iberia), and 3 of Hanabi's are Hanabi editions. The recommendations already work around this by filtering them out. In fitting, they also give one game's feature profile several copies' worth of weight in the PCA.
+
+Options to consider:
+
+- **Deduplicate the fit set:** keep one game per reimplementation group (for example the most rated) when fitting, then still embed every game.
+- **Down-weight copies** in the fit instead of dropping them.
+- **Leave the fit alone** and keep handling it downstream, as the recommendations do now.
+
+Whatever is chosen, the similarity eval's reimplementation check (Stage B: partners should rank near each other) should still hold. Deduplicating the fit must not push versions of the same game apart.
 
 ## Context: the embedding isn't the whole recommendation
 
