@@ -1,0 +1,42 @@
+# Embedding model: notes for the end-of-year model review
+
+Notes from a December 2026 look at the production game embedding (`embeddings-v2026` v6, registered from experiment `game-embeddings/v4`) and the 2-D map built from it. Nothing here has been changed yet; these are items to consider when the models are refit.
+
+## The embedding depends on other models
+
+The embedding isn't a standalone model. Its inputs include outputs of other models, so it should be refit after them, and a change to them changes it.
+
+- **Complexity model.** `predicted_complexity` is an input feature. Training and scoring both `INNER JOIN` the latest complexity predictions ([data.py](../../src/models/embeddings/data.py)), so a game with no complexity prediction gets no embedding at all.
+- **Description (text) embeddings.** These can be included as inputs (`include_description_embeddings`), and the query then joins the latest description embedding per game. v4 has this switched off.
+
+## Items to consider
+
+### 1. Raise the minimum count for rare mechanics
+
+The only minimum today is the pipeline's `MinCountSelector`, which drops a binary feature seen in fewer than 10 training games. The preprocessor's own `mechanic_min_freq` and `category_min_freq` are 0. In v4 that threshold dropped 7 of 382 features:
+
+- **5 mechanics:** Auction: English, Auction: Dexterity, Auction: Compensation, Auction: Dutch Priority, Resource Queue.
+- **2 categories:** Fan Expansion, Third-Party Expansion.
+
+So 187 of 192 mechanics stay in, many of them on very few games.
+
+### 2. Curate or collapse mechanics
+
+Many mechanics are near-duplicates or variants of one idea; the auction family above is one example. Collapsing them into broader groups would give each feature enough games to matter.
+
+### 3. Games forming islands because of theme families
+
+On the map, some games form their own clusters only because they share a family describing their theme or licence, not how they play. Examples are TV/movie/radio tie-ins and Monopoly. Families are kept when they match `family_allow_patterns` (`^Players:`, `^Category`, `^Sports`, `^Traditional`, `^Card`, `^Collectible`) and appear at least `family_min_freq` = 10 times.
+
+### 4. Curate families and categories toward how games play
+
+Do an exhaustive pass over families and categories so that similarity reflects how games play, not what they're about. "This is a game about a TV show" shouldn't make two games similar. This review decides which families and categories are kept, merged or dropped.
+
+## Also noted: the experiment folder mixes two PCA fits
+
+The trainer fits PCA twice: once on train only, to evaluate, and again on train + tune for the final model ([trainer.py](../../src/models/embeddings/trainer.py)).
+
+- The saved `train/tune/test_embeddings.parquet`, and the experiment's own UMAP coordinates built from them, come from the **first** fit.
+- `pipeline.pkl`, which is what gets registered, and `umap_2d_model.pkl` come from the **refit**.
+
+Production is consistent, because it embeds and maps with the refit. But anyone analysing the experiment folder is comparing two spaces. One linear map between them brings matching games to a median cosine of 0.9995. The fix is to save and project the final model's embeddings.
