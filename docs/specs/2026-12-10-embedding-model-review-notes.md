@@ -36,6 +36,14 @@ On the map, some games form their own clusters only because they share a family 
 
 Do an exhaustive pass over families and categories so that similarity reflects how games play, not what they're about. "This is a game about a TV show" shouldn't make two games similar. This review decides which families and categories are kept, merged or dropped.
 
+### 6. Test row normalization of the tag blocks
+
+`TwoSDScaler` scales only the continuous columns, by 2 SD. The tag columns stay raw 0/1, so a game's pull from each block grows with how many tags it has there: a game with 6 families and 2 mechanics is described mostly by its families. This is one reason theme families (item 4) can dominate.
+
+`RowNormalizer` ([transformers.py](../../src/features/transformers.py)) already handles this, and some collection models use it via `normalize_row_families`. It L2-normalizes the mechanic, category and family blocks separately for each game. Every non-empty block then has length 1, so tag counts stop mattering and the three blocks carry equal weight per game. The embedding pipeline (`create_embedding_preprocessor`) doesn't use it today.
+
+Test adding it before `TwoSDScaler`, which is where its docstring places it. It did reasonably well in some collection models, but it's untested in the other models. If mechanics should count for more than families even after that, a per-block weight on top is the remaining knob.
+
 ## Also noted: the experiment folder mixes two PCA fits
 
 The trainer fits PCA twice: once on train only, to evaluate, and again on train + tune for the final model ([trainer.py](../../src/models/embeddings/trainer.py)).
