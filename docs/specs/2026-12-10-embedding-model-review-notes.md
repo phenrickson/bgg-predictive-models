@@ -68,6 +68,10 @@ Options to consider:
 
 Whatever is chosen, the similarity eval's reimplementation check (Stage B: partners should rank near each other) should still hold. Deduplicating the fit must not push versions of the same game apart.
 
+## Using the embedding in downstream models
+
+For the users-rated, average-rating and geek-rating models (to be rebuilt from first principles), consider using how a game's nearest neighbours scored as a prior for the game: for example, a similarity-weighted summary of the neighbours' outcomes as the prior mean, and their spread as its uncertainty. This also ties into item 8 (how reimplementations count as neighbours) and into understanding how outcomes have drifted over time.
+
 ## Context: the embedding isn't the whole recommendation
 
 The recommendation engine doesn't use raw embedding similarity on its own. It also filters and adjusts on things like complexity and rating. That stays outside the embedding. The point here is that the embedding should be judged on how well it captures similarity of play, and things like complexity and rating are handled downstream.
