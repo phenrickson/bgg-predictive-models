@@ -11,7 +11,11 @@ The embedding isn't a standalone model. Its inputs include outputs of other mode
 
 ## Items to consider
 
-### 1. Raise the minimum count for rare mechanics
+### 1. Use actual complexity where it's valid
+
+Today every game takes `predicted_complexity`, including games whose real average weight is well established. Consider using the actual average weight when it's valid (for example, rated by at least a minimum number of users), and using the complexity model's prediction only for the rest. This is a small change, but it would make the embedding depend less on the complexity model for well-known games.
+
+### 2. Raise the minimum count for rare mechanics
 
 The only minimum today is the pipeline's `MinCountSelector`, which drops a binary feature seen in fewer than 10 training games. The preprocessor's own `mechanic_min_freq` and `category_min_freq` are 0. In v4 that threshold dropped 7 of 382 features:
 
@@ -20,15 +24,15 @@ The only minimum today is the pipeline's `MinCountSelector`, which drops a binar
 
 So 187 of 192 mechanics stay in, many of them on very few games.
 
-### 2. Curate or collapse mechanics
+### 3. Curate or collapse mechanics
 
 Many mechanics are near-duplicates or variants of one idea; the auction family above is one example. Collapsing them into broader groups would give each feature enough games to matter.
 
-### 3. Games forming islands because of theme families
+### 4. Games forming islands because of theme families
 
 On the map, some games form their own clusters only because they share a family describing their theme or licence, not how they play. Examples are TV/movie/radio tie-ins and Monopoly. Families are kept when they match `family_allow_patterns` (`^Players:`, `^Category`, `^Sports`, `^Traditional`, `^Card`, `^Collectible`) and appear at least `family_min_freq` = 10 times.
 
-### 4. Curate families and categories toward how games play
+### 5. Curate families and categories toward how games play
 
 Do an exhaustive pass over families and categories so that similarity reflects how games play, not what they're about. "This is a game about a TV show" shouldn't make two games similar. This review decides which families and categories are kept, merged or dropped.
 
