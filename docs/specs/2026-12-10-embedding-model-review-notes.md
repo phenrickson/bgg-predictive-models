@@ -70,7 +70,16 @@ Whatever is chosen, the similarity eval's reimplementation check (Stage B: partn
 
 ## Using the embedding in downstream models
 
-For the users-rated, average-rating and geek-rating models (to be rebuilt from first principles), consider using how a game's nearest neighbours scored as a prior for the game: for example, a similarity-weighted summary of the neighbours' outcomes as the prior mean, and their spread as its uncertainty. This also ties into item 8 (how reimplementations count as neighbours) and into understanding how outcomes have drifted over time.
+The users-rated, average-rating and geek-rating models are to be rebuilt from first principles. A recurring oddity motivates this section: a new game can be predicted to be hugely popular and highly rated when none of its neighbours are in any way special. That can be right, but it suggests information is being left on the table. A plain k-nearest-neighbours model on outcomes doesn't do well, and the direct models are better, so the idea is to use neighbours alongside the direct models, not instead of them. A real estate model works the same way: a house's value comes from its fundamentals and its market, and is then checked against comparables.
+
+Ideas:
+
+- **Neighbours as a prior.** A similarity-weighted summary of the neighbours' outcomes as the prior mean, and their spread as its uncertainty.
+- **Adjusted comparables.** As appraisers do, adjust each neighbour's outcome for how it differs from the game, using the direct model: `y_j + f(game) − f(j)`. Averaged over neighbours, this is the direct prediction plus the neighbours' average residual, `f(game) + mean(y_j − f(j))`. The direct model stays in charge, and the neighbourhood adds only what the model systematically misses there.
+- **First test whether there's information to gain.** On past test years, check whether a game's residual from the direct model correlates with its neighbours' average residual. If it does, the neighbourhood carries signal the model isn't using. If it doesn't, the direct model already captures it.
+- **Show the gap.** Even if it's not used in the prediction, showing "predicted 8.1; similar games average 7.0" tells a user that the prediction rests on something other than what kind of game this is (designer, publisher, pre-release signal).
+
+This also ties into item 8 (how reimplementations count as neighbours) and into understanding how outcomes have drifted over time.
 
 ## Context: the embedding isn't the whole recommendation
 
