@@ -50,6 +50,8 @@ Instead of only keeping or dropping tags, give each mechanic, category and famil
 
 Example: Cooperative Game. It's on about 10% of catalog games and splits the catalog the way people actually choose games, but today it doesn't hold a game's neighbourhood. Only 5 of Spirit Island's 10 nearest neighbours are cooperative; the others get there through other shared tags. Hanabi's top 10 also includes Ticket to Ride: The Card Game and Scopa. Pandemic looks fine (10 of 10 cooperative), but only because 6 of the 10 are Pandemic versions (item 8). Raising Cooperative Game's weight, not all the way, would make cooperative games find each other.
 
+The same applies to the continuous features. Complexity and playing time are strong signals of how a game plays, but `TwoSDScaler` puts every continuous column at SD 0.5, the same footing as one balanced tag. A weight above 1 on predicted complexity and the playtime columns (`min_playtime`, `max_playtime`, `time_per_player`) would give them more say. If item 6 is adopted, these weights need re-tuning: once each tag block is normalized to length 1 per game, the balance between the tags and the continuous columns shifts.
+
 If this is combined with item 6, apply the weights **after** `RowNormalizer`. Applied before it, the weights only shift the balance among a game's own tags: a game whose only category is a down-weighted theme gets normalized straight back to length 1, so the down-weighting disappears exactly where it matters.
 
 Priors are easy to set and hard to judge by eye, so score each version of the table with the similarity eval (`2026-08-31-embedding-similarity-eval-design.md`).
