@@ -87,8 +87,9 @@ embedding).
 - Never develop on `main`. Every change is a branch plus a PR; the owner merges.
 - Commits and PR titles are conventional and scoped: `type(scope): subject`
   (e.g. `feat(embeddings): …`, `docs(plan): …`). Check `git log` for the scope in use.
-- Design work goes brainstorm → spec → plan. Specs go in `docs/superpowers/specs/`,
-  plans in `docs/superpowers/plans/`, and both are committed on the feature branch with
-  the implementation, as one PR.
+- Design work goes brainstorm → spec → plan. Specs and review notes go in
+  `docs/superpowers/specs/`, plans in `docs/superpowers/plans/`, and both are committed
+  on the feature branch with the implementation, as one PR. (`docs/specs/` and
+  `docs/plans/` hold older documents; don't add to them.)
 - Ask before running `bq`, `gcloud` or `curl` against live resources.
 - Scratch analysis goes in `scratch/` (gitignored).
